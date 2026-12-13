@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>每日飲食與晨重紀錄</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #212533;
+      --border: #2e3447;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --ok: #2ecc71;
+      --ok-soft: rgba(46, 204, 113, 0.16);
+      --warn: #f5a623;
+      --warn-soft: rgba(245, 166, 35, 0.16);
+      --danger: #ff5c6c;
+      --danger-soft: rgba(255, 92, 108, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef1f6;
+      --border: #d8dfeb;
+      --text: #161b26;
+      --muted: #5b657a;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow: 0 6px 20px rgba(22, 27, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .greeting h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .greeting .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.98);
+    }
+
+    .date-bar {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px auto;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .date-bar button,
+    .date-bar input[type="date"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 38px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .date-bar input[type="date"] {
+      width: 100%;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .date-bar .today-btn {
+      padding: 0 10px;
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      cursor: pointer;
+    }
+
+    .date-bar button {
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.neutral { background: var(--surface-2); color: var(--muted); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .metric-val span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .bar {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .bar.ok > i { background: var(--ok); }
+    .bar.warn > i { background: var(--warn); }
+    .bar.danger > i { background: var(--danger); }
+
+    .metric-foot {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .quick-list, .log-list, .food-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mult-input {
+      width: 62px;
+      padding: 6px;
+      text-align: center;
+      font-size: 0.84rem;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-pill .num {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .warn-box {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    nav.bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 16px 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+border-radius: 999px;
+font-size: 0.82rem;
+font-weight: 700;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s ease;
+z-index: 40;
+}
+.toast.show {
+opacity: 1;
+}
+.hidden {
+display: none !important;
+}
+
+
+
+你好
+每日飲食與晨重紀錄
+
+淺色模式
+◀
+
+▶
+回今天
+晨重與目標進度
+純減重
+
+
+
+
+
+儲存晨重
+
+
+
+7 日均重
+--
+
+
+距離目標
+--
+
+
+預估時間
+--
+
+累積 7 天以上晨重紀錄後，系統會自動依近期速度估算所需時間（僅供趨勢參考）。
+當日營養達標狀態
+尚未紀錄
+
+
+一鍵加入常用食物
+管理食物庫
+
+
+手動新增單筆飲食
+展開 / 收合
+
+
+
+餐別
+早餐
+午餐
+晚餐
+點心／宵夜
+
+
+份數倍率
+食物名稱
+熱量 (kcal)
+蛋白質 (g)
+碳水 (g)
+脂肪 (g)
+糖 (g)
+鈉 (mg)
+飽和脂肪 (g，選填)
+膳食纖維 (g，選填)
+加入這一天
+
+當日飲食明細
+0 筆
+
+
+新增自定義常用食物
+
+
+
+食物名稱
+份量說明
+熱量 (kcal)
+蛋白質 (g)
+碳水 (g)
+脂肪 (g)
+糖 (g)
+鈉 (mg)
+飽和脂肪 (g，選填)
+膳食纖維 (g，選填)
+儲存至常用食物庫
+
+已儲存的常用食物
+0 項
+
+
+個人資料與身體數據
+
+
+你的暱稱
+目的
+純減重
+增肌
+
+
+生理性別
+男性
+女性
+
+
+年齡（歲）
+身高 (cm)
+目前體重 (kg)
+目標體重 (kg)
+預計達成日期（選填）
+日常活動量
+久坐（辦公室、少運動）
+輕度活動（每週運動 1～3 天）
+中度活動（每週運動 3～5 天）
+高度活動（每週運動 6～7 天）
+極高活動（高強度訓練／體力勞動）
+
+
+
+
+依身體數據計算建議目標
+儲存設定
+
+每日營養目標（可手動微調）
+
+
+熱量上限 (kcal)
+蛋白質下限 (g)
+碳水參考 (g)
+脂肪上限 (g)
+糖上限 (g)
+鈉上限 (mg)
+儲存每日目標
+建議值以 Mifflin-St Jeor 公式推算並設成人安全熱量下限（男 1,500 kcal／女 1,200 kcal）；添加糖預設不超過總熱量 10%，鈉預設上限 2,400 mg。
+備份與還原（本機 JSON）
+
+
+匯出 JSON 備份
+匯入 JSON 還原
+所有資料皆儲存在此瀏覽器的 localStorage，無須註冊或付費；換手機或清除快取前請先匯出備份。
+今日紀錄
+常用食物
+目標設定
+const STORAGE_KEY = "diet_tracker_v1";
+function getLocalDateStr(date = new Date()) {
+const y = date.getFullYear();
+const m = String(date.getMonth() + 1).padStart(2, "0");
+const d = String(date.getDate()).padStart(2, "0");
+return ${y}-${m}-${d};
+}
+function addDays(dateStr, delta) {
+const [y, m, d] = dateStr.split("-").map(Number);
+const dt = new Date(y, m - 1, d);
+dt.setDate(dt.getDate() + delta);
+return getLocalDateStr(dt);
+}
+function roundTo(val, step = 1) {
+return Math.round(val / step) * step;
+}
+function fmtNum(val, digits = 1) {
+const n = Number(val) || 0;
+return Number.isInteger(n) ? String(n) : n.toFixed(digits).replace(/.0$/, "");
+}
+function escapeHtml(str) {
+return String(str ?? "")
+.replace(/&/g, "&")
+.replace(/</g, "<")
+.replace(/>/g, ">")
+.replace(/"/g, """)
+.replace(/'/g, "'");
+}
+const defaultState = {
+theme: "dark",
+profile: {
+name: "",
+goalType: "cut",
+sex: "male",
+age: 28,
+height: 172,
+currentWeight: 75,
+targetWeight: 68,
+targetDate: "",
+activity: 1.375
+},
+targets: {
+cal: 1900,
+pro: 125,
+carb: 215,
+fat: 60,
+sugar: 48,
+sodium: 2400
+},
+foods: [
+{
+id: "sample-egg",
+name: "茶葉蛋",
+unit: "1 顆",
+cal: 75,
+pro: 6.5,
+carb: 1,
+fat: 5,
+sugar: 0.3,
+sodium: 240,
+satFat: 1.6,
+fiber: 0
+},
+{
+id: "sample-soymilk",
+name: "無糖高纖豆漿 400ml",
+unit: "1 瓶",
+cal: 162,
+pro: 13.6,
+carb: 11.2,
+fat: 7.2,
+sugar: 2,
+sodium: 120,
+satFat: 1.1,
+fiber: 6.4
+}
+],
+days: {}
+};
+function loadState() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (!raw) return structuredClone(defaultState);
+const parsed = JSON.parse(raw);
+return {
+...structuredClone(defaultState),
+...parsed,
+profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+targets: { ...defaultState.targets, ...(parsed.targets || {}) },
+foods: Array.isArray(parsed.foods) ? parsed.foods : structuredClone(defaultState.foods),
+days: parsed.days && typeof parsed.days === "object" ? parsed.days : {}
+};
+} catch {
+return structuredClone(defaultState);
+}
+}
+let state = loadState();
+let selectedDate = getLocalDateStr();
+function saveState() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function showToast(msg) {
+const el = document.getElementById("toast");
+el.textContent = msg;
+el.classList.add("show");
+clearTimeout(showToast._timer);
+showToast._timer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+function applyTheme() {
+const theme = state.theme === "light" ? "light" : "dark";
+document.documentElement.setAttribute("data-theme", theme);
+document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "淺色模式" : "深色模式";
+document.getElementById("themeColorMeta").setAttribute("content", theme === "dark" ? "#0f1117" : "#f4f6fa");
+}
+function ensureDay(dateStr) {
+if (!state.days[dateStr]) {
+state.days[dateStr] = {
+morningWeight: null,
+targetSnapshot: { ...state.targets },
+entries: []
+};
+} else if (!state.days[dateStr].targetSnapshot) {
+state.days[dateStr].targetSnapshot = { ...state.targets };
+}
+return state.days[dateStr];
+}
+function getActiveTargets(dateStr) {
+const rec = state.days[dateStr];
+if (rec && rec.targetSnapshot && (rec.entries.length > 0 || rec.morningWeight !== null)) {
+return rec.targetSnapshot;
+}
+return state.targets;
+}
+function getAverageWeight(endDate, spanDays) {
+const vals = [];
+for (let i = 0; i < spanDays; i++) {
+const d = addDays(endDate, -i);
+const w = state.days[d]?.morningWeight;
+if (typeof w === "number" && !Number.isNaN(w)) vals.push(w);
+}
+if (!vals.length) return null;
+return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+function getRecentWeightRatePerDay(endDate) {
+const points = [];
+for (let i = 13; i >= 0; i--) {
+const d = addDays(endDate, -i);
+const w = state.days[d]?.morningWeight;
+if (typeof w === "number" && !Number.isNaN(w)) {
+points.push({ x: 13 - i, y: w });
+}
+}
+if (points.length < 4) return null;
+const span = points[points.length - 1].x - points[0].x;
+if (span < 6) return null;
+const n = points.length;
+const sumX = points.reduce((s, p) => s + p.x, 0);
+const sumY = points.reduce((s, p) => s + p.y, 0);
+const sumXY = points.reduce((s, p) => s + p.x * p.y, 0);
+const sumXX = points.reduce((s, p) => s + p.x * p.x, 0);
+const denom = n * sumXX - sumX * sumX;
+if (denom === 0) return null;
+return (n * sumXY - sumX * sumY) / denom;
+}
+function renderHeader() {
+const name = state.profile.name.trim();
+const hour = new Date().getHours();
+const greet = hour < 11 ? "早安" : hour < 18 ? "午安" : "晚安";
+document.getElementById("greetingTitle").textContent = name ? ${greet}，${name} : ${greet}，開始今天的紀錄;
+const today = getLocalDateStr();
+document.getElementById("greetingSub").textContent =
+selectedDate === today ? 檢視日期：${selectedDate}（今天） : 補登記／檢視日期：${selectedDate};
+document.getElementById("datePicker").value = selectedDate;
+}
+function renderWeightCard() {
+const rec = state.days[selectedDate];
+const wInput = document.getElementById("morningWeightInput");
+wInput.value = rec && typeof rec.morningWeight === "number" ? rec.morningWeight : "";
+const isCut = state.profile.goalType === "cut";
+document.getElementById("goalModeBadge").textContent = isCut ? "純減重" : "增肌";
+const avg7 = getAverageWeight(selectedDate, 7);
+const refWeight = avg7 ?? (rec && typeof rec.morningWeight === "number" ? rec.morningWeight : Number(state.profile.currentWeight) || null);
+const targetWeight = Number(state.profile.targetWeight) || null;
+document.getElementById("avg7WeightText").textContent = avg7 !== null ? ${avg7.toFixed(1)} kg : "--";
+const remWeightEl = document.getElementById("remainingWeightText");
+const remTimeEl = document.getElementById("remainingTimeText");
+const noteEl = document.getElementById("weightTrendNote");
+if (refWeight !== null && targetWeight !== null) {
+const diff = targetWeight - refWeight;
+if (Math.abs(diff) < 0.05) {
+remWeightEl.textContent = "已達標";
+} else {
+remWeightEl.textContent = ${diff > 0 ? "+" : ""}${diff.toFixed(1)} kg;
+}
+if (state.profile.targetDate) {
+const [y1, m1, d1] = selectedDate.split("-").map(Number);
+const [y2, m2, d2] = state.profile.targetDate.split("-").map(Number);
+const daysLeft = Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+remTimeEl.textContent = daysLeft > 0 ? ${daysLeft} 天 : daysLeft === 0 ? "今天" : 已過 ${Math.abs(daysLeft)} 天;
+noteEl.textContent = 依你設定的目標日期（${state.profile.targetDate}）倒數。;
+} else {
+const slope = getRecentWeightRatePerDay(selectedDate);
+if (Math.abs(diff) < 0.05) {
+remTimeEl.textContent = "0 天";
+noteEl.textContent = "目前基準體重已接近目標體重。";
+} else if (slope === null) {
+remTimeEl.textContent = "累積中";
+noteEl.textContent = "近 14 天跨度滿 7 天（至少 4 筆晨重）後自動估算剩餘天數，或在設定頁填入預計達成日期。";
+} else {
+const movingRightWay = (diff < 0 && slope < -0.01) || (diff > 0 && slope > 0.01);
+if (!movingRightWay) {
+remTimeEl.textContent = "目前持平";
+noteEl.textContent = "近兩週趨勢暫未朝目標方向移動，可檢視熱量與鈉攝取（僅供趨勢參考）。";
+} else {
+const estDays = Math.min(999, Math.max(1, Math.round(Math.abs(diff / slope))));
+remTimeEl.textContent = 約 ${estDays} 天;
+noteEl.textContent = 依近 14 天平均速度（每週 ${Math.abs(slope * 7).toFixed(2)} kg）估算，僅供趨勢參考。;
+}
+}
+}
+} else {
+remWeightEl.textContent = "--";
+remTimeEl.textContent = "--";
+}
+}
+function renderMetrics() {
+const entries = state.days[selectedDate]?.entries || [];
+const targets = getActiveTargets(selectedDate);
+const totals = entries.reduce(
+(acc, e) => {
+acc.cal += Number(e.cal) || 0;
+acc.pro += Number(e.pro) || 0;
+acc.carb += Number(e.carb) || 0;
+acc.fat += Number(e.fat) || 0;
+acc.sugar += Number(e.sugar) || 0;
+acc.sodium += Number(e.sodium) || 0;
+return acc;
+},
+{ cal: 0, pro: 0, carb: 0, fat: 0, sugar: 0, sodium: 0 }
+);
+const defs = [
+{ key: "cal", label: "熱量", unit: "kcal", mode: "max" },
+{ key: "pro", label: "蛋白質", unit: "g", mode: "min" },
+{ key: "carb", label: "碳水", unit: "g", mode: "ref" },
+{ key: "fat", label: "脂肪", unit: "g", mode: "max" },
+{ key: "sugar", label: "糖", unit: "g", mode: "max" },
+{ key: "sodium", label: "鈉", unit: "mg", mode: "max" }
+];
+let overCount = 0;
+const grid = document.getElementById("metricsGrid");
+grid.innerHTML = defs
+.map((d) => {
+const val = totals[d.key];
+const tgt = Math.max(1, Number(targets[d.key]) || 1);
+const pct = Math.min(100, Math.round((val / tgt) * 100));
+let status = "ok";
+let foot = "";
+if (d.mode === "min") {
+status = val >= tgt ? "ok" : val >= tgt * 0.7 ? "warn" : "danger";
+foot = val >= tgt ? 已達標（+${fmtNum(val - tgt)} ${d.unit}） : 還差 ${fmtNum(tgt - val)} ${d.unit};
+} else if (d.mode === "max") {
+if (val > tgt) {
+status = "danger";
+overCount++;
+foot = 超標 ${fmtNum(val - tgt)} ${d.unit};
+} else if (val >= tgt * 0.85) {
+status = "warn";
+foot = 剩餘 ${fmtNum(tgt - val)} ${d.unit};
+} else {
+status = "ok";
+foot = 剩餘 ${fmtNum(tgt - val)} ${d.unit};
+}
+} else {
+status = val > tgt * 1.15 ? "warn" : "ok";
+foot = val > tgt ? 高於參考 ${fmtNum(val - tgt)} ${d.unit} : 距參考 ${fmtNum(tgt - val)} ${d.unit};
+}
+return <div class="metric-box"> <div class="metric-top"> <span>${d.label}</span> <span>${Math.round((val / tgt) * 100)}%</span> </div> <div class="metric-val">${fmtNum(val)} <span>/ ${fmtNum(tgt)} ${d.unit}</span></div> <div class="bar ${status}"><i style="width:${pct}%"></i></div> <div class="metric-foot">${foot}</div> </div>;
+})
+.join("");
+const badge = document.getElementById("overallStatusBadge");
+if (!entries.length) {
+badge.className = "badge neutral";
+badge.textContent = "尚未紀錄";
+} else if (overCount > 0) {
+badge.className = "badge danger";
+badge.textContent = 超標（${overCount} 項）;
+} else if (totals.pro >= (targets.pro || 0)) {
+badge.className = "badge ok";
+badge.textContent = "達標";
+} else {
+badge.className = "badge warn";
+badge.textContent = "進行中（蛋白質未滿）";
+}
+}
+function renderQuickFoods() {
+const container = document.getElementById("quickFoodList");
+if (!state.foods.length) {
+container.innerHTML = <div class="empty">尚未建立常用食物，可到下方「常用食物」分頁新增。</div>;
+return;
+}
+container.innerHTML = state.foods
+.map(
+(f) => <div class="item-row"> <div class="item-info"> <div class="item-title">${escapeHtml(f.name)}</div> <div class="item-meta">${escapeHtml(f.unit)}｜${fmtNum(f.cal)} kcal・蛋白 ${fmtNum(f.pro)}g・糖 ${fmtNum(f.sugar)}g・鈉 ${fmtNum(f.sodium, 0)}mg</div> </div> <div class="item-actions"> <input type="number" step="0.5" min="0.1" inputmode="decimal" value="1" class="mult-input" data-mult-for="${escapeHtml(f.id)}" aria-label="份數" /> <button type="button" class="btn btn-primary btn-sm" data-quick-add="${escapeHtml(f.id)}">加入</button> </div> </div>
+)
+.join("");
+}
+function renderDayLog() {
+const entries = state.days[selectedDate]?.entries || [];
+document.getElementById("dayCountBadge").textContent = ${entries.length} 筆;
+const list = document.getElementById("dayLogList");
+if (!entries.length) {
+list.innerHTML = <div class="empty">${selectedDate} 還沒有飲食紀錄，可直接點上方常用食物一鍵加入。</div>;
+return;
+}
+list.innerHTML = entries
+.map(
+(e) => <div class="item-row"> <div class="item-info"> <div class="item-title">[${escapeHtml(e.meal || "紀錄")}] ${escapeHtml(e.name)}${e.mult && e.mult !== 1 ? × ${fmtNum(e.mult)}: ""}</div> <div class="item-meta">${fmtNum(e.cal)} kcal・蛋白 ${fmtNum(e.pro)}g・碳水 ${fmtNum(e.carb)}g・脂肪 ${fmtNum(e.fat)}g・糖 ${fmtNum(e.sugar)}g・鈉 ${fmtNum(e.sodium, 0)}mg</div> </div> <div class="item-actions"> <button type="button" class="btn btn-danger btn-sm" data-del-entry="${escapeHtml(e.id)}">刪除</button> </div> </div>
+)
+.join("");
+}
+function renderSavedFoods() {
+document.getElementById("foodCountBadge").textContent = ${state.foods.length} 項;
+const list = document.getElementById("savedFoodList");
+if (!state.foods.length) {
+list.innerHTML = <div class="empty">目前沒有自定義食物。</div>;
+return;
+}
+list.innerHTML = state.foods
+.map(
+(f) => <div class="item-row"> <div class="item-info"> <div class="item-title">${escapeHtml(f.name)}（${escapeHtml(f.unit)}）</div> <div class="item-meta">${fmtNum(f.cal)} kcal・蛋白 ${fmtNum(f.pro)}g・碳水 ${fmtNum(f.carb)}g・脂肪 ${fmtNum(f.fat)}g・糖 ${fmtNum(f.sugar)}g・鈉 ${fmtNum(f.sodium, 0)}mg</div> </div> <div class="item-actions"> <button type="button" class="btn btn-primary btn-sm" data-add-from-lib="${escapeHtml(f.id)}">記到當日</button> <button type="button" class="btn btn-danger btn-sm" data-del-food="${escapeHtml(f.id)}">刪除</button> </div> </div>
+)
+.join("");
+}
+function renderSettings() {
+const p = state.profile;
+document.getElementById("pName").value = p.name;
+document.getElementById("pGoalType").value = p.goalType;
+document.getElementById("pSex").value = p.sex;
+document.getElementById("pAge").value = p.age;
+document.getElementById("pHeight").value = p.height;
+document.getElementById("pCurrentWeight").value = p.currentWeight;
+document.getElementById("pTargetWeight").value = p.targetWeight;
+document.getElementById("pTargetDate").value = p.targetDate || "";
+document.getElementById("pActivity").value = String(p.activity);
+const t = state.targets;
+document.getElementById("tCal").value = t.cal;
+document.getElementById("tPro").value = t.pro;
+document.getElementById("tCarb").value = t.carb;
+document.getElementById("tFat").value = t.fat;
+document.getElementById("tSugar").value = t.sugar;
+document.getElementById("tSodium").value = t.sodium;
+checkGoalMismatch();
+}
+function checkGoalMismatch() {
+const goalType = document.getElementById("pGoalType").value;
+const cur = Number(document.getElementById("pCurrentWeight").value);
+const tgt = Number(document.getElementById("pTargetWeight").value);
+const warn = document.getElementById("goalMismatchWarn");
+if (goalType === "cut" && tgt > cur) {
+warn.textContent = "提醒：你選的是「純減重」，但目標體重高於目前體重，請確認是否選反。";
+warn.classList.remove("hidden");
+} else if (goalType === "bulk" && tgt < cur) {
+warn.textContent = "提醒：你選的是「增肌」，但目標體重低於目前體重，請確認是否選反。";
+warn.classList.remove("hidden");
+} else {
+warn.classList.add("hidden");
+}
+}
+function readProfileFromForm() {
+state.profile = {
+name: document.getElementById("pName").value.trim(),
+goalType: document.getElementById("pGoalType").value,
+sex: document.getElementById("pSex").value,
+age: Number(document.getElementById("pAge").value) || 28,
+height: Number(document.getElementById("pHeight").value) || 170,
+currentWeight: Number(document.getElementById("pCurrentWeight").value) || 70,
+targetWeight: Number(document.getElementById("pTargetWeight").value) || 65,
+targetDate: document.getElementById("pTargetDate").value || "",
+activity: Number(document.getElementById("pActivity").value) || 1.375
+};
+}
+function calculateSuggestedTargets() {
+readProfileFromForm();
+checkGoalMismatch();
+const { sex, age, height, currentWeight, targetWeight, activity, goalType } = state.profile;
+const bmr = 10 * currentWeight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
+const tdee = bmr * activity;
+const floor = sex === "male" ? 1500 : 1200;
+const rawCal = goalType === "cut" ? tdee * 0.85 : tdee * 1.1;
+const cal = Math.max(floor, roundTo(rawCal, 50));
+const refKg = goalType === "cut" ? Math.min(currentWeight, targetWeight) : currentWeight;
+const pro = Math.round(refKg * (goalType === "cut" ? 1.8 : 1.7));
+const fat = Math.round((cal * 0.25) / 9);
+const carb = Math.max(50, Math.round((cal - pro * 4 - fat * 9) / 4));
+const sugar = Math.round((cal * 0.1) / 4);
+const sodium = 2400;
+state.targets = { cal, pro, carb, fat, sugar, sodium };
+const today = getLocalDateStr();
+if (state.days[selectedDate] && selectedDate === today && state.days[selectedDate].entries.length === 0) {
+state.days[selectedDate].targetSnapshot = { ...state.targets };
+}
+saveState();
+renderAll();
+showToast("已依身體數據更新建議目標");
+}
+function addEntryToSelectedDay(entry) {
+const day = ensureDay(selectedDate);
+if (day.entries.length === 0 && day.morningWeight === null) {
+day.targetSnapshot = { ...state.targets };
+}
+day.entries.push({
+id: ${Date.now()}-${Math.random().toString(36).slice(2, 7)},
+...entry
+});
+saveState();
+renderAll();
+}
+function renderAll() {
+applyTheme();
+renderHeader();
+renderWeightCard();
+renderMetrics();
+renderQuickFoods();
+renderDayLog();
+renderSavedFoods();
+renderSettings();
+}
+function switchTab(tabName) {
+document.querySelectorAll(".tab-panel").forEach((el) => {
+el.classList.toggle("active", el.id === tab-${tabName});
+});
+document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
+btn.classList.toggle("active", btn.dataset.tab === tabName);
+});
+window.scrollTo({ top: 0, behavior: "instant" });
+}
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+state.theme = state.theme === "dark" ? "light" : "dark";
+saveState();
+applyTheme();
+});
+document.getElementById("prevDayBtn").addEventListener("click", () => {
+selectedDate = addDays(selectedDate, -1);
+renderAll();
+});
+document.getElementById("nextDayBtn").addEventListener("click", () => {
+selectedDate = addDays(selectedDate, 1);
+renderAll();
+});
+document.getElementById("todayBtn").addEventListener("click", () => {
+selectedDate = getLocalDateStr();
+renderAll();
+});
+document.getElementById("datePicker").addEventListener("change", (e) => {
+if (e.target.value) {
+selectedDate = e.target.value;
+renderAll();
+}
+});
+document.getElementById("saveWeightBtn").addEventListener("click", () => {
+const raw = document.getElementById("morningWeightInput").value.trim();
+const day = ensureDay(selectedDate);
+if (raw === "") {
+day.morningWeight = null;
+} else {
+const val = Number(raw);
+if (Number.isNaN(val) || val < 20 || val > 300) {
+showToast("請輸入合理的體重數字");
+return;
+}
+day.morningWeight = val;
+if (selectedDate === getLocalDateStr()) {
+state.profile.currentWeight = val;
+}
+}
+saveState();
+renderAll();
+showToast(已儲存 ${selectedDate} 晨重);
+});
+document.getElementById("toggleManualBtn").addEventListener("click", () => {
+document.getElementById("manualEntryForm").classList.toggle("hidden");
+});
+document.getElementById("goFoodsBtn").addEventListener("click", () => switchTab("foods"));
+document.getElementById("manualEntryForm").addEventListener("submit", (e) => {
+e.preventDefault();
+const mult = Math.max(0.1, Number(document.getElementById("mMult").value) || 1);
+addEntryToSelectedDay({
+meal: document.getElementById("mMeal").value,
+name: document.getElementById("mName").value.trim(),
+mult,
+cal: (Number(document.getElementById("mCal").value) || 0) * mult,
+pro: (Number(document.getElementById("mPro").value) || 0) * mult,
+carb: (Number(document.getElementById("mCarb").value) || 0) * mult,
+fat: (Number(document.getElementById("mFat").value) || 0) * mult,
+sugar: (Number(document.getElementById("mSugar").value) || 0) * mult,
+sodium: (Number(document.getElementById("mSodium").value) || 0) * mult,
+satFat: (Number(document.getElementById("mSatFat").value) || 0) * mult,
+fiber: (Number(document.getElementById("mFiber").value) || 0) * mult
+});
+e.target.reset();
+document.getElementById("mMult").value = "1";
+showToast(已加入 ${selectedDate});
+});
+document.getElementById("customFoodForm").addEventListener("submit", (e) => {
+e.preventDefault();
+const item = {
+id: food-${Date.now()},
+name: document.getElementById("fName").value.trim(),
+unit: document.getElementById("fUnit").value.trim() || "1 份",
+cal: Number(document.getElementById("fCal").value) || 0,
+pro: Number(document.getElementById("fPro").value) || 0,
+carb: Number(document.getElementById("fCarb").value) || 0,
+fat: Number(document.getElementById("fFat").value) || 0,
+sugar: Number(document.getElementById("fSugar").value) || 0,
+sodium: Number(document.getElementById("fSodium").value) || 0,
+satFat: Number(document.getElementById("fSatFat").value) || 0,
+fiber: Number(document.getElementById("fFiber").value) || 0
+};
+state.foods.unshift(item);
+saveState();
+e.target.reset();
+document.getElementById("fUnit").value = "1 份";
+renderAll();
+showToast("已儲存常用食物");
+});
+document.body.addEventListener("click", (e) => {
+const quickId = e.target.dataset.quickAdd;
+if (quickId) {
+const food = state.foods.find((f) => f.id === quickId);
+if (!food) return;
+const multEl = document.querySelector([data-mult-for="${quickId}"]);
+const mult = Math.max(0.1, Number(multEl?.value) || 1);
+addEntryToSelectedDay({
+meal: "常用",
+name: food.name,
+mult,
+cal: food.cal * mult,
+pro: food.pro * mult,
+carb: food.carb * mult,
+fat: food.fat * mult,
+sugar: food.sugar * mult,
+sodium: food.sodium * mult,
+satFat: (food.satFat || 0) * mult,
+fiber: (food.fiber || 0) * mult
+});
+showToast(已加入 ${food.name});
+return;
+}
+const libId = e.target.dataset.addFromLib;
+if (libId) {
+const food = state.foods.find((f) => f.id === libId);
+if (!food) return;
+addEntryToSelectedDay({
+meal: "常用",
+name: food.name,
+mult: 1,
+cal: food.cal,
+pro: food.pro,
+carb: food.carb,
+fat: food.fat,
+sugar: food.sugar,
+sodium: food.sodium,
+satFat: food.satFat || 0,
+fiber: food.fiber || 0
+});
+showToast(已記到 ${selectedDate});
+return;
+}
+const delFoodId = e.target.dataset.delFood;
+if (delFoodId) {
+state.foods = state.foods.filter((f) => f.id !== delFoodId);
+saveState();
+renderAll();
+showToast("已刪除常用食物");
+return;
+}
+const delEntryId = e.target.dataset.delEntry;
+if (delEntryId && state.days[selectedDate]) {
+state.days[selectedDate].entries = state.days[selectedDate].entries.filter((x) => x.id !== delEntryId);
+saveState();
+renderAll();
+showToast("已刪除紀錄");
+}
+});
+document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
+btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+["pGoalType", "pCurrentWeight", "pTargetWeight"].forEach((id) => {
+document.getElementById(id).addEventListener("input", checkGoalMismatch);
+document.getElementById(id).addEventListener("change", checkGoalMismatch);
+});
+document.getElementById("calcTargetsBtn").addEventListener("click", calculateSuggestedTargets);
+document.getElementById("saveProfileBtn").addEventListener("click", () => {
+readProfileFromForm();
+saveState();
+renderAll();
+showToast("已儲存個人設定");
+});
+document.getElementById("saveTargetsBtn").addEventListener("click", () => {
+state.targets = {
+cal: Math.max(1200, Number(document.getElementById("tCal").value) || 1800),
+pro: Math.max(0, Number(document.getElementById("tPro").value) || 0),
+carb: Math.max(0, Number(document.getElementById("tCarb").value) || 0),
+fat: Math.max(0, Number(document.getElementById("tFat").value) || 0),
+sugar: Math.max(0, Number(document.getElementById("tSugar").value) || 0),
+sodium: Math.max(0, Number(document.getElementById("tSodium").value) || 0)
+};
+saveState();
+renderAll();
+showToast("已儲存每日目標");
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = diet-backup-${getLocalDateStr()}.json;
+a.click();
+URL.revokeObjectURL(url);
+showToast("已匯出 JSON 備份");
+});
+document.getElementById("importFileInput").addEventListener("change", (e) => {
+const file = e.target.files?.[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+try {
+const parsed = JSON.parse(String(reader.result));
+if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+state = {
+...structuredClone(defaultState),
+...parsed,
+profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+targets: { ...defaultState.targets, ...(parsed.targets || {}) },
+foods: Array.isArray(parsed.foods) ? parsed.foods : [],
+days: parsed.days && typeof parsed.days === "object" ? parsed.days : {}
+};
+saveState();
+renderAll();
+showToast("備份已還原");
+} catch {
+showToast("檔案格式錯誤，無法還原");
+}
+e.target.value = "";
+};
+reader.readAsText(file);
+});
+renderAll();
