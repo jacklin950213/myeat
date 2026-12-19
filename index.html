@@ -77,7 +77,6 @@
       padding: 14px 14px 0;
     }
 
-    /* Header */
     .app-header {
       display: flex;
       justify-content: space-between;
@@ -118,7 +117,6 @@
       transform: scale(0.95);
     }
 
-    /* Date Bar */
     .date-bar {
       display: flex;
       align-items: center;
@@ -205,7 +203,6 @@
       white-space: nowrap;
     }
 
-    /* Card & Collapsible */
     .card {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -270,7 +267,6 @@
       display: none;
     }
 
-    /* Status Pill */
     .status-pill {
       font-size: 0.78rem;
       font-weight: 700;
@@ -284,7 +280,6 @@
     .status-good { background: var(--accent-soft); color: var(--accent); }
     .status-over { background: var(--danger-soft); color: var(--danger); }
 
-    /* Form Elements */
     .form-group {
       margin-bottom: 12px;
       width: 100%;
@@ -357,17 +352,10 @@
       border: 1px solid var(--border-color);
     }
 
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
     .btn-full {
       width: 100%;
     }
 
-    /* Quick Preset Box */
     .preset-box {
       background: var(--accent-soft);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -408,7 +396,6 @@
       }
     }
 
-    /* Date Warning Banner in Add Food */
     .record-date-banner {
       display: flex;
       align-items: center;
@@ -430,7 +417,6 @@
       color: var(--amber);
     }
 
-    /* Multiplier Chips */
     .mult-row {
       display: flex;
       align-items: center;
@@ -462,7 +448,6 @@
       color: #ffffff;
     }
 
-    /* Progress Bars */
     .macro-item {
       margin-bottom: 12px;
     }
@@ -507,7 +492,6 @@
     .progress-fill.warn { background: var(--amber); }
     .progress-fill.over { background: var(--danger); }
 
-    /* Weight Stats */
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -555,7 +539,6 @@
       margin-bottom: 12px;
     }
 
-    /* Collapsible Meal Group */
     .meal-group {
       margin-bottom: 10px;
       border: 1px solid var(--border-color);
@@ -672,7 +655,6 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
-    /* Segmented Toggle */
     .seg-control {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -699,7 +681,6 @@
       color: #ffffff;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -745,7 +726,6 @@
       display: block;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -790,7 +770,6 @@
       flex: 1;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 16px;
@@ -822,20 +801,12 @@
       padding: 8px;
       border: 1px solid var(--border-color);
     }
-
-    /* Print / PDF Styles */
-    @media print {
-      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
-      .bottom-nav, .date-bar, .app-header, .toast, .modal-backdrop { display: none !important; }
-      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
-    }
   </style>
 </head>
 <body>
   <div id="toast" class="toast">已儲存</div>
 
   <div class="container">
-    <!-- Header -->
     <header class="app-header">
       <div>
         <div class="greeting-sub" id="greetingSub">檢視今日營養進度，為明天調整最佳狀態！</div>
@@ -844,7 +815,6 @@
       <button class="icon-btn" id="themeToggleBtn" aria-label="切換深淺色主題" title="切換深淺色主題">☀️</button>
     </header>
 
-    <!-- Date Switcher -->
     <div class="date-bar">
       <button class="date-nav-btn" id="prevDayBtn" aria-label="前一天">‹</button>
       <div class="date-center" id="datePickerTrigger">
@@ -858,14 +828,12 @@
 
     <!-- TAB 1: 今日總覽 -->
     <section id="tab-overview" class="tab-page active">
-      <!-- 一鍵匯出當日 PDF 報告 -->
       <div style="margin-bottom: 12px;">
         <button type="button" class="btn btn-secondary btn-full" id="exportPdfBtn">
           📄 一鍵匯出選定日期 PDF 報告
         </button>
       </div>
 
-      <!-- 晨重紀錄 -->
       <div class="card" data-collapse-id="overview-weight">
         <div class="card-header collapsible" onclick="toggleCardCollapse('overview-weight')">
           <div class="card-title-group">
@@ -897,7 +865,6 @@
         </div>
       </div>
 
-      <!-- 當日營養達標總覽 -->
       <div class="card" data-collapse-id="overview-nutrition">
         <div class="card-header collapsible" onclick="toggleCardCollapse('overview-nutrition')">
           <div class="card-title-group">
@@ -912,7 +879,6 @@
         </div>
       </div>
 
-      <!-- 當日飲食明細（各餐別皆可獨立收合） -->
       <div class="card" data-collapse-id="overview-meals">
         <div class="card-header collapsible" onclick="toggleCardCollapse('overview-meals')">
           <div class="card-title-group">
@@ -1029,7 +995,6 @@
         </div>
       </div>
 
-      <!-- 該日已紀錄列表 -->
       <div class="card" data-collapse-id="food-day-list">
         <div class="card-header collapsible" onclick="toggleCardCollapse('food-day-list')">
           <div class="card-title-group">
@@ -1318,7 +1283,6 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-tab="overview">
       <span class="nav-icon">🏠</span>
@@ -1420,7 +1384,6 @@
       logsByDate: {}
     };
 
-    // 正規化匯入或讀取的資料，確保 100% 相容舊版 JSON (含 morningWeight)
     function normalizeState(parsed) {
       if (!parsed || typeof parsed !== 'object') {
         return JSON.parse(JSON.stringify(defaultState));
@@ -1493,7 +1456,6 @@
       return state.logsByDate[dateStr];
     }
 
-    // Collapsible Cards
     function applyCollapsedStates() {
       document.querySelectorAll('.card[data-collapse-id]').forEach(card => {
         const id = card.getAttribute('data-collapse-id');
@@ -1510,14 +1472,12 @@
       applyCollapsedStates();
     };
 
-    // Collapsible Meal Groups
     window.toggleMealGroup = function(mealKey) {
       state.collapsedMeals[mealKey] = !state.collapsedMeals[mealKey];
       saveState();
       renderOverviewAndLists();
     };
 
-    // Theme & Header
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
@@ -1531,7 +1491,6 @@
       document.getElementById('greetingTitle').textContent = `${greet}，${state.nickname || '使用者'}`;
     }
 
-    // BMR & Targets Calculation
     function calculateBmrAndTdee(prof) {
       let bmr;
       if (prof.bmrMode === 'custom' && parseNum(prof.customBmr) > 0) {
@@ -1592,7 +1551,6 @@
       return { allWeights, ma7, dayWeight };
     }
 
-    // Weight Stats & Chart
     function renderWeightSection() {
       const { allWeights, ma7, dayWeight } = getWeightStatsForDate(selectedDate);
       document.getElementById('morningWeightInput').value = dayWeight !== null ? fmtW(dayWeight) : '';
@@ -1683,7 +1641,6 @@
       `;
     }
 
-    // Nutrition Overview & Meal Lists
     function renderOverviewAndLists() {
       const dayEntry = state.logsByDate[selectedDate];
       const foods = dayEntry ? dayEntry.foods : [];
@@ -1794,7 +1751,6 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // Export Daily Report PDF (via Print View)
     document.getElementById('exportPdfBtn').addEventListener('click', () => {
       const dayEntry = state.logsByDate[selectedDate];
       const foods = dayEntry ? dayEntry.foods : [];
@@ -1902,7 +1858,6 @@
       }
     });
 
-    // Edit Food Item Modal
     window.openEditModal = function(foodId) {
       const dayEntry = state.logsByDate[selectedDate];
       if (!dayEntry) return;
@@ -1958,7 +1913,6 @@
       showToast('已更新餐點紀錄');
     });
 
-    // Move Food Item Date
     window.openMoveModal = function(foodId) {
       const dayEntry = state.logsByDate[selectedDate];
       if (!dayEntry) return;
@@ -2008,7 +1962,6 @@
       showToast('已刪除該筆紀錄');
     };
 
-    // Date Bar & Banner Sync
     function updateDateUI() {
       const todayStr = getLocalDateStr();
       document.getElementById('currentDateText').textContent = formatDisplayDate(selectedDate);
@@ -2031,7 +1984,6 @@
       }
     }
 
-    // Presets
     function renderPresets() {
       const sel = document.getElementById('presetSelect');
       sel.innerHTML = '<option value="">-- 選擇常用食物（帶入表單或直接加入）--</option>' +
@@ -2183,7 +2135,6 @@
       showToast('已儲存至常用食物庫');
     });
 
-    // Profile & BMR Mode
     function renderProfileForm() {
       const p = state.profile;
       const t = state.targets;
@@ -2284,7 +2235,6 @@
       showToast('已儲存身體數據並更新當日目標');
     });
 
-    // Save Morning Weight (2 decimals)
     document.getElementById('saveWeightBtn').addEventListener('click', () => {
       const raw = document.getElementById('morningWeightInput').value.trim();
       const dayEntry = ensureDayEntry(selectedDate);
@@ -2306,7 +2256,6 @@
       showToast(`已儲存 ${selectedDate} 晨重紀錄`);
     });
 
-    // Navigation & Date Controls
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
@@ -2346,7 +2295,6 @@
       applyTheme();
     });
 
-    // Settings & Backup
     document.getElementById('saveNicknameBtn').addEventListener('click', () => {
       const nick = document.getElementById('nicknameInput').value.trim();
       state.nickname = nick || '使用者';
